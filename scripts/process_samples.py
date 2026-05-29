@@ -1,0 +1,37 @@
+from pathlib import Path
+import json
+from river.core.piv_pipeline import run_analyze_all
+
+
+def process_all_samples(video_folder: Path, output_file: Path):
+    all_results = {}
+
+    sample_folders = sorted([
+        p for p in video_folder.iterdir()
+        if p.is_dir() and p.name.startswith("sample_")
+    ])
+
+    print(f"Found {len(sample_folders)} samples")
+
+    for i, sample_path in enumerate(sample_folders):
+        print(f"Processing {sample_path.name} ({i+1}/{len(sample_folders)})")
+
+        try:
+            result = run_analyze_all(images_location=sample_path)
+
+            all_results[sample_path.name] = {
+                "shape": result["shape"],
+                "u_median": result["u_median"],
+                "v_median": result["v_median"],
+            }
+
+        except Exception as e:
+            print(f"Failed on {sample_path.name}: {e}")
+
+    # Save everything
+    output_file.parent.mkdir(parents=True, exist_ok=True)
+
+    with open(output_file, "w") as f:
+        json.dump(all_results, f)
+
+    print(f"Saved results to {output_file}")
