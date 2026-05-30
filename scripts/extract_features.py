@@ -4,6 +4,33 @@ import json
 import numpy as np
 import pandas as pd
 
+
+moving_camera_videos = ("RiverNoce_12_fps",
+                        "SalmonRiver_notStabilised",
+                        "Arrow_Gopro_Seeded_notStabilised",
+                        "Arrow_Gopro_UnSeeded_notStabilised",
+                        "Arrow_UAS_Seeded_notStabilised",
+                        "Arrow_UAS_Unseeded_notStabilised",
+                        "RiverBradano_NonStabilised",
+                        "Brenta1",
+                        "RiverBradano_Stabilised")
+# good videos
+# 1_Castor_Canada
+# 2_Castor_Canada
+# 3_Castor_Canada
+# 4_Castor_Canada
+# AlpineStabilised
+# Arrow_GoPro_Seeded_Stabilised
+# Arrow_GoPro_Unseeded_Stabilised
+# Arrow_UAS_Seeded_Stabilised
+# Arrow_UAS_Unseeded_Stabilised
+# LaMorge_orthorectified
+# LaVence
+# StJulien
+# Thalhofen
+# Tiber
+# BrentaFLIR
+
 def extract_sample_features(sample_data):
     """
     sample_data contains:
@@ -16,7 +43,6 @@ def extract_sample_features(sample_data):
 
     u = np.array(sample_data["u_median"], dtype=float)
     v = np.array(sample_data["v_median"], dtype=float)
-
 
 
     u = u
@@ -67,6 +93,7 @@ def build_design_matrix(results_dir):
         video_name = json_file.stem
 
         print(f"Processing {video_name}")
+        if video_name.replace("results_", "") in moving_camera_videos: continue
         with open(json_file, "r") as f:
             video_data = json.load(f)
 
