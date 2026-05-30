@@ -1,0 +1,118 @@
+from pathlib import Path
+import json
+
+import numpy as np
+import pandas as pd
+
+def extract_sample_features(sample_data):
+    """
+    sample_data contains:
+    {
+        "shape": [H, W],
+        "u_median": [...],
+        "v_median": [...]
+    }
+    """
+
+    u = np.array(sample_data["u_median"], dtype=float)
+    v = np.array(sample_data["v_median"], dtype=float)
+
+
+
+    u = u
+    v = v
+
+    speed = np.sqrt(u**2 + v**2)
+
+    features = {
+        # Speed statistics (NOW PHYSICALLY CONSISTENT)
+        "speed_mean": np.nanmean(speed),
+        "speed_std": np.nanstd(speed),
+        "speed_median": np.nanmedian(speed),
+        "speed_min": np.nanmin(speed),
+        "speed_max": np.nanmax(speed),
+
+        "speed_p10": np.nanpercentile(speed, 10),
+        "speed_p25": np.nanpercentile(speed, 25),
+        "speed_p75": np.nanpercentile(speed, 75),
+        "speed_p90": np.nanpercentile(speed, 90),
+
+        # U statistics
+        "u_mean": np.nanmean(u),
+        "u_std": np.nanstd(u),
+        "u_min": np.nanmin(u),
+        "u_max": np.nanmax(u),
+
+        # V statistics
+        "v_mean": np.nanmean(v),
+        "v_std": np.nanstd(v),
+        "v_min": np.nanmin(v),
+        "v_max": np.nanmax(v),
+
+        # NaN ratios
+        "u_nan_ratio": np.mean(np.isnan(u)),
+        "v_nan_ratio": np.mean(np.isnan(v)),
+    }
+
+    return features
+
+
+def build_design_matrix(results_dir):
+    rows = []
+
+    json_files = sorted(Path(results_dir).glob("*.json"))
+
+    for json_file in json_files:
+
+        video_name = json_file.stem
+
+        print(f"Processing {video_name}")
+        with open(json_file, "r") as f:
+            video_data = json.load(f)
+
+        for sample_name, sample_data in video_data.items():
+
+            try:
+                features = extract_sample_features(sample_data)
+
+                features["video_name"] = video_name
+                features["sample_name"] = sample_name
+
+                rows.append(features)
+
+            except Exception as e:
+                print(
+                    f"Failed: {video_name}/{sample_name}: {e}"
+                )
+
+    df = pd.DataFrame(rows)
+
+    cols = (
+        ["video_name", "sample_name"]
+        + [c for c in df.columns
+           if c not in ["video_name", "sample_name"]]
+    )
+
+    df = df[cols]
+
+    return df
+
+
+if __name__ == "__main__":
+
+        RESULTS_DIR = Path("F:\Projects\Water Velocity Estimation\RIVeR\data\json")
+
+        X = build_design_matrix(RESULTS_DIR)
+
+        print("\nDataset shape:")
+        print(X.shape)
+
+        print("\nColumns:")
+        print(list(X.columns))
+
+        print("\nHead:")
+        print(X.head())
+
+        X.to_csv("F:\Projects\Water Velocity Estimation\RIVeR\data\design_matrix.csv", index=False)
+
+        print("\nSaved design_matrix.csv")
