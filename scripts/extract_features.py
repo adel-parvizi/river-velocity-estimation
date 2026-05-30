@@ -4,7 +4,32 @@ import json
 import numpy as np
 import pandas as pd
 
-
+fps_map = {
+    "1_Castor_Canada": 10,
+    "1_Castor_Canada": 20,
+    "2_Castor_Canada": 20,
+    "3_Castor_Canada": 20,
+    "4_Castor_Canada": 120,
+    "AlpineStabilised": 12.5,
+    "Arrow_Gopro_Seeded_notStabilised": 5,
+    "Arrow_GoPro_Seeded_Stabilised": 5,
+    "Arrow_Gopro_UnSeeded_notStabilised": 5,
+    "Arrow_GoPro_Unseeded_Stabilised": 5,
+    "Arrow_UAS_Seeded_notStabilised": 5,
+    "Arrow_UAS_Seeded_Stabilised": 5,
+    "Arrow_UAS_Unseeded_notStabilised": 5,
+    "Arrow_UAS_Unseeded_Stabilised": 5,
+    "Brenta1": 25,
+    "BrentaFLIR": 5,
+    "LaMorge_orthorectified": 5,
+    "LaVence": 30,
+    "RiverBradano_NonStabilised": 24,
+    "RiverBradano_Stabilised": 24,
+    "RiverNoce_12_fps": 12,
+    "SalmonRiver_notStabilised": 23.98,
+    "StJulien": 25,
+    "Thalhofen": 30,
+    "Tiber": 6.95}
 moving_camera_videos = ("RiverNoce_12_fps",
                         "SalmonRiver_notStabilised",
                         "Arrow_Gopro_Seeded_notStabilised",
@@ -31,7 +56,19 @@ moving_camera_videos = ("RiverNoce_12_fps",
 # Tiber
 # BrentaFLIR
 
-def extract_sample_features(sample_data):
+def get_time_scale_factor(fps):
+    """
+    Custom rule for downsampling compensation
+    """
+    if fps >= 60:
+        return 4  
+    elif fps >= 20:
+        return 2
+    else:
+        return 1
+
+
+def extract_sample_features(sample_data, fps):
     """
     sample_data contains:
     {
@@ -44,9 +81,13 @@ def extract_sample_features(sample_data):
     u = np.array(sample_data["u_median"], dtype=float)
     v = np.array(sample_data["v_median"], dtype=float)
 
+    # ---------------------------------------
+    # FIX: temporal normalization
+    # ---------------------------------------
+    scale = get_time_scale_factor(fps)
 
-    u = u
-    v = v
+    u = u * scale
+    v = v * scale
 
     speed = np.sqrt(u**2 + v**2)
 
@@ -78,6 +119,10 @@ def extract_sample_features(sample_data):
         # NaN ratios
         "u_nan_ratio": np.mean(np.isnan(u)),
         "v_nan_ratio": np.mean(np.isnan(v)),
+
+        # IMPORTANT: keep FPS info
+        "fps": fps,
+        "scale_factor": scale
     }
 
     return features
@@ -100,7 +145,7 @@ def build_design_matrix(results_dir):
         for sample_name, sample_data in video_data.items():
 
             try:
-                features = extract_sample_features(sample_data)
+                features = extract_sample_features(sample_data, fps_map[video_name.replace("results_", "")])
 
                 features["video_name"] = video_name
                 features["sample_name"] = sample_name
