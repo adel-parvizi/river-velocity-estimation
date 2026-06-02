@@ -13,23 +13,15 @@ import argparse
 
 
 
-
-with open("./data/config.yaml", "r") as f:
-    config = yaml.safe_load(f)
-model_dir = config["paths"]["model_dir"]
-
-
-
 feature_cols = ['speed_mean', 'speed_std', 'speed_median', 'speed_p10', 'speed_p25', 'speed_p75', 'speed_p90']
-model = joblib.load(model_dir)
 
 
 
-# =====================================================
-# INFERENCE
-# =====================================================
+def load_model(config):
+    return joblib.load(config["paths"]["model_dir"])
 
-def estimate_video_velocity(video_path):
+
+def estimate_video_velocity(video_path, model, config):
 
     video_path = Path(video_path)
 
@@ -120,9 +112,14 @@ def main():
     parser.add_argument("video_path", type=str, help="Path to the input video")
     args = parser.parse_args()
     video_path = args.video_path
-    
+
+    with open("./data/config.yaml", "r") as f:
+        config = yaml.safe_load(f)
+
+    model = load_model(config)
+
     it = time.time()
-    estimate_video_velocity(video_path)
+    estimate_video_velocity(video_path, model, config)
     et = time.time()
     print(et-it)
 
