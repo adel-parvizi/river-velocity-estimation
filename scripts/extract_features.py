@@ -3,6 +3,8 @@ import json
 
 import numpy as np
 import pandas as pd
+from scripts.utils import get_time_scale_factor
+
 
 fps_map = {
     "1_Castor_Canada": 10,
@@ -57,16 +59,7 @@ moving_camera_videos = ("RiverNoce_12_fps",
 # Tiber
 # BrentaFLIR
 
-def get_time_scale_factor(fps):
-    """
-    Custom rule for downsampling compensation
-    """
-    if fps >= 60:
-        return 4  
-    elif fps >= 20:
-        return 2
-    else:
-        return 1
+
 
 
 def extract_sample_features(sample_data, fps):
