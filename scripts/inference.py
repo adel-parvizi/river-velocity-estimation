@@ -7,12 +7,16 @@ from river.core.piv_pipeline import run_analyze_all
 from pathlib import Path
 import time
 from scripts.utils import get_time_scale_factor, sample_step_from_fps
+import yaml
 
+with open("./data/config.yaml", "r") as f:
+    config = yaml.safe_load(f)
+model_dir = config["paths"]["model_dir"]
 
 
 
 feature_cols = ['speed_mean', 'speed_std', 'speed_median', 'speed_p10', 'speed_p25', 'speed_p75', 'speed_p90']
-model = joblib.load("F:\\Projects\\Water Velocity Estimation\RIVeR\data\\random_forest_velocity.pkl")
+model = joblib.load(model_dir)
 
 
 
