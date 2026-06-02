@@ -30,6 +30,7 @@ fps_map = {
     "StJulien": 25,
     "Thalhofen": 30,
     "Tiber": 6.95}
+
 moving_camera_videos = ("RiverNoce_12_fps",
                         "SalmonRiver_notStabilised",
                         "Arrow_Gopro_Seeded_notStabilised",
