@@ -9,6 +9,13 @@ import time
 from scripts.utils import get_time_scale_factor, sample_step_from_fps
 import yaml
 from scripts.features import extract_sample_features
+import argparse
+
+parser = argparse.ArgumentParser()
+parser.add_argument("video_path", type=str,help="Path to the input video")
+args = parser.parse_args()
+video_path = args.video_path
+
 
 with open("./data/config.yaml", "r") as f:
     config = yaml.safe_load(f)
@@ -110,8 +117,6 @@ def estimate_video_velocity(video_path):
 # =====================================================
 # RUN
 # =====================================================
-
-video_path = "D:\water_velocity_data\Dataset\Arrow_UAS_Unseeded_Stabilised.avi"
 
 it = time.time()
 estimate_video_velocity(video_path)
