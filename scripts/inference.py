@@ -8,6 +8,7 @@ from pathlib import Path
 import time
 from scripts.utils import get_time_scale_factor, sample_step_from_fps
 import yaml
+from scripts.features import extract_sample_features
 
 with open("./data/config.yaml", "r") as f:
     config = yaml.safe_load(f)
