@@ -1,6 +1,5 @@
 import numpy as np
 import pandas as pd
-
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import mean_absolute_error, mean_squared_error
@@ -19,31 +18,16 @@ print(X_df.shape)
 # Load ground truth
 # =====================================================
 
-labels = pd.read_excel(
-    "F:\Projects\Water Velocity Estimation\RIVeR\data\Validation Numbers.ods",
-    engine="odf"
-)
-
+labels = pd.read_excel("F:\Projects\Water Velocity Estimation\RIVeR\data\Validation Numbers.ods",engine="odf")
 labels = labels[["Name", "Real (m/s)"]]
-
 labels.columns = ["video_name", "target"]
-
 print(labels.head())
 
 # =====================================================
 # Merge
 # =====================================================
-X_df["video_name"] = (
-    X_df["video_name"]
-    .str.replace("^results_", "", regex=True)
-)
-
-data = X_df.merge(
-    labels,
-    on="video_name",
-    how="left"
-)
-
+X_df["video_name"] = (X_df["video_name"].str.replace("^results_", "", regex=True))
+data = X_df.merge(labels, on="video_name", how="left")
 print("Merged shape:", data.shape)
 
 
@@ -68,20 +52,13 @@ missing = balanced_data["target"].isna().sum()
 print("Missing labels:", missing)
 
 if missing > 0:
-    print(
-        data[balanced_data["target"].isna()][["video_name"]]
-        .drop_duplicates()
-    )
-
+    print(data[balanced_data["target"].isna()][["video_name"]].drop_duplicates())
 
 # =====================================================
 # Prepare arrays
 # =====================================================
 
-feature_cols = [
-    c for c in balanced_data.columns
-    if c not in ["video_name", "sample_name", "target"]
-]
+feature_cols = [c for c in balanced_data.columns if c not in ["video_name", "sample_name", "target"]]
 
 X = balanced_data[feature_cols].values
 y = balanced_data["target"].values
