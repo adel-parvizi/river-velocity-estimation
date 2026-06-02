@@ -9,17 +9,7 @@ from pathlib import Path
 # =====================================================
 # SAME TEMPORAL NORMALIZATION AS TRAINING
 # =====================================================
-from scripts.utils import get_time_scale_factor
-
-
-
-# =====================================================
-# SAME STEP LOGIC
-# =====================================================
-
-
-
-
+from scripts.utils import get_time_scale_factor, sample_step_from_fps
 
 def extract_sample_features(sample_data, fps):
 
