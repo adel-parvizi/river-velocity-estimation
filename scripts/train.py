@@ -5,98 +5,92 @@ from sklearn.model_selection import GroupKFold
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 import yaml
 
-with open("./data/config.yaml", "r") as f:
-    config = yaml.safe_load(f)
 
-design_matrix_dir = config["paths"]["design_matrix_dir"]
-label_dir =config["paths"]["label_dir"]
-estimators_number =config["constants"]["estimators_number"]
-max_samples = config["constants"]["max_samples"]
-X_df = pd.read_csv(design_matrix_dir)
+def main():
 
-print("Feature matrix shape:")
-print(X_df.shape)
+    with open("./data/config.yaml", "r") as f:
+        config = yaml.safe_load(f)
 
-# =====================================================
-# Load ground truth
-# =====================================================
+    design_matrix_dir = config["paths"]["design_matrix_dir"]
+    label_dir =config["paths"]["label_dir"]
 
-labels = pd.read_excel(label_dir,engine="odf")
-labels = labels[["Name", "Real (m/s)"]]
-labels.columns = ["video_name", "target"]
-print(labels.head())
+    estimators_number =config["constants"]["estimators_number"]
+    max_samples = config["constants"]["max_samples"]
 
-# =====================================================
-# Merge
-# =====================================================
-X_df["video_name"] = (X_df["video_name"].str.replace("^results_", "", regex=True))
-data = X_df.merge(labels, on="video_name", how="left")
-print("Merged shape:", data.shape)
+    X_df = pd.read_csv(design_matrix_dir)
+    print("Feature matrix shape:")
+    print(X_df.shape)
 
 
-
-SEED = 42
-
-balanced_data = (
-    data.groupby("video_name", group_keys=False)
-      .apply(lambda x: x.sample(n=min(len(x), max_samples), random_state=SEED))
-      .reset_index(drop=True)
-)
-
-print("Original size:", len(data))
-print("Balanced size:", len(data))
-
-print("\nNew distribution:")
-print(balanced_data["video_name"].value_counts())
+    labels = pd.read_excel(label_dir,engine="odf")
+    labels = labels[["Name", "Real (m/s)"]]
+    labels.columns = ["video_name", "target"]
+    print(labels.head())
 
 
-missing = balanced_data["target"].isna().sum()
-print("Missing labels:", missing)
+    X_df["video_name"] = (X_df["video_name"].str.replace("^results_", "", regex=True))
+    data = X_df.merge(labels, on="video_name", how="left")
+    print("Merged shape:", data.shape)
 
-if missing > 0:
-    print(data[balanced_data["target"].isna()][["video_name"]].drop_duplicates())
 
-# =====================================================
-# Prepare arrays
-# =====================================================
 
-feature_cols = [c for c in balanced_data.columns if c not in ["video_name", "sample_name", "target"]]
+    SEED = 42
 
-X = balanced_data[feature_cols].values
-y = balanced_data["target"].values
-
-groups = balanced_data["video_name"].values
-
-print("X shape:", X.shape)
-print("y shape:", y.shape)
-
-gkf = GroupKFold(n_splits=5)
-
-maes = []
-rmses = []
-
-for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups)):
-
-    X_train, X_test = X[train_idx], X[test_idx]
-    y_train, y_test = y[train_idx], y[test_idx]
-
-    model = RandomForestRegressor(
-        n_estimators=estimators_number,
-        random_state=42,
-        n_jobs=-1
+    balanced_data = (
+        data.groupby("video_name", group_keys=False)
+        .apply(lambda x: x.sample(n=min(len(x), max_samples), random_state=SEED))
+        .reset_index(drop=True)
     )
 
-    model.fit(X_train, y_train)
-    preds = model.predict(X_test)
+    print("Original size:", len(data))
+    print("Balanced size:", len(data))
 
-    mae = mean_absolute_error(y_test, preds)
-    rmse = np.sqrt(mean_squared_error(y_test, preds))
+    print("\nNew distribution:")
+    print(balanced_data["video_name"].value_counts())
 
-    maes.append(mae)
-    rmses.append(rmse)
 
-    print(f"Fold {fold+1}: MAE={mae:.4f}, RMSE={rmse:.4f}")
+    missing = balanced_data["target"].isna().sum()
+    print("Missing labels:", missing)
 
+    if missing > 0:
+        print(data[balanced_data["target"].isna()][["video_name"]].drop_duplicates())
+
+
+    feature_cols = [c for c in balanced_data.columns if c not in ["video_name", "sample_name", "target"]]
+
+    X = balanced_data[feature_cols].values
+    y = balanced_data["target"].values
+    groups = balanced_data["video_name"].values
+
+    print("X shape:", X.shape)
+    print("y shape:", y.shape)
+
+    gkf = GroupKFold(n_splits=5)
+
+    maes = []
+    rmses = []
+
+    for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups)):
+
+        X_train, X_test = X[train_idx], X[test_idx]
+        y_train, y_test = y[train_idx], y[test_idx]
+
+        model = RandomForestRegressor(
+            n_estimators=estimators_number,
+            random_state=42,
+            n_jobs=-1
+        )
+
+        model.fit(X_train, y_train)
+        preds = model.predict(X_test)
+
+        mae = mean_absolute_error(y_test, preds)
+        rmse = np.sqrt(mean_squared_error(y_test, preds))
+
+        maes.append(mae)
+        rmses.append(rmse)
+
+        print(f"Fold {fold+1}: MAE={mae:.4f}, RMSE={rmse:.4f}")
 
 if __name__ == "__main__":
     main()
