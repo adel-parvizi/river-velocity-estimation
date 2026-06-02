@@ -96,3 +96,7 @@ for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups)):
     rmses.append(rmse)
 
     print(f"Fold {fold+1}: MAE={mae:.4f}, RMSE={rmse:.4f}")
+
+
+if __name__ == "__main__":
+    main()
