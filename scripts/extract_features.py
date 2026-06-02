@@ -1,10 +1,17 @@
 from pathlib import Path
 import json
-
 import numpy as np
 import pandas as pd
 from scripts.utils import get_time_scale_factor
 from scripts.features import extract_sample_features
+
+
+with open("./data/config.yaml", "r") as f:
+    config = yaml.safe_load(f)
+
+design_matrix_dir = config["paths"]["design_matrix_dir"]
+features_dir = config["paths"]["features_dir"]
+
 
 
 fps_map = {
@@ -109,7 +116,7 @@ def build_design_matrix(results_dir):
 
 if __name__ == "__main__":
 
-        RESULTS_DIR = Path("F:\Projects\Water Velocity Estimation\RIVeR\data\json")
+        RESULTS_DIR = Path(features_dir)
 
         X = build_design_matrix(RESULTS_DIR)
 
@@ -122,6 +129,6 @@ if __name__ == "__main__":
         print("\nHead:")
         print(X.head())
 
-        X.to_csv("F:\Projects\Water Velocity Estimation\RIVeR\data\design_matrix.csv", index=False)
+        X.to_csv(design_matrix_dir, index=False)
 
         print("\nSaved design_matrix.csv")
