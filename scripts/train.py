@@ -35,7 +35,6 @@ print("Merged shape:", data.shape)
 
 
 
-max_samples = 25
 SEED = 42
 
 balanced_data = (
