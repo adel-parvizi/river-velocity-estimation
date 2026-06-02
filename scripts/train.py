@@ -3,13 +3,14 @@ import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import mean_absolute_error, mean_squared_error
+import yaml
 
+with open("./data/config.yaml", "r") as f:
+    config = yaml.safe_load(f)
 
-# =====================================================
-# Load features
-# =====================================================
-
-X_df = pd.read_csv("F:\Projects\Water Velocity Estimation\RIVeR\data\design_matrix.csv")
+design_matrix_dir = config["paths"]["design_matrix_dir"]
+label_dir =config["paths"]["label_dir"]
+X_df = pd.read_csv(design_matrix_dir)
 
 print("Feature matrix shape:")
 print(X_df.shape)
@@ -18,7 +19,7 @@ print(X_df.shape)
 # Load ground truth
 # =====================================================
 
-labels = pd.read_excel("F:\Projects\Water Velocity Estimation\RIVeR\data\Validation Numbers.ods",engine="odf")
+labels = pd.read_excel(label_dir,engine="odf")
 labels = labels[["Name", "Real (m/s)"]]
 labels.columns = ["video_name", "target"]
 print(labels.head())
