@@ -10,37 +10,16 @@ from pathlib import Path
 # SAME TEMPORAL NORMALIZATION AS TRAINING
 # =====================================================
 from scripts.utils import get_time_scale_factor
-def get_time_scale_factor(fps):
 
-    if fps >= 60:
-        return 4
-
-    elif fps >= 20:
-        return 2
-
-    else:
-        return 1
 
 
 # =====================================================
 # SAME STEP LOGIC
 # =====================================================
 
-def sample_step_from_fps(fps):
-
-    if fps >= 60:
-        return 4
-
-    elif fps >= 20:
-        return 2
-
-    else:
-        return 1
 
 
-# =====================================================
-# SAME FEATURE EXTRACTION AS TRAINING
-# =====================================================
+
 
 def extract_sample_features(sample_data, fps):
 
