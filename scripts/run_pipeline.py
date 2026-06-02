@@ -1,11 +1,15 @@
 from pathlib import Path
 from scripts.extract_samples import process_all_videos
 from scripts.process_samples import process_all_samples
+import yaml
 
+with open("./data/config.yaml", "r") as f:
+    config = yaml.safe_load(f)
 
-VIDEOS_DIR = Path("D:\\water_velocity_data\Dataset")
-SAMPLES_DIR = Path("D:\\water_velocity_data\Dataset\Samples")
-RESULTS_DIR = Path("D:\\water_velocity_data\Dataset\Results")
+VIDEOS_DIR = config["paths"]["videos_dir"]
+SAMPLES_DIR = config["paths"]["samples_dir"]
+RESULTS_DIR = config["paths"]["results_dir"]
+
 
 
 def main():
