@@ -9,7 +9,7 @@ from pathlib import Path
 # =====================================================
 # SAME TEMPORAL NORMALIZATION AS TRAINING
 # =====================================================
-
+from scripts.utils import get_time_scale_factor
 def get_time_scale_factor(fps):
 
     if fps >= 60:
