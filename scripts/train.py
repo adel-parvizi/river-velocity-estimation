@@ -10,6 +10,8 @@ with open("./data/config.yaml", "r") as f:
 
 design_matrix_dir = config["paths"]["design_matrix_dir"]
 label_dir =config["paths"]["label_dir"]
+estimators_number =config["constants"]["estimators_number"]
+max_samples = config["constants"]["max_samples"]
 X_df = pd.read_csv(design_matrix_dir)
 
 print("Feature matrix shape:")
@@ -33,12 +35,12 @@ print("Merged shape:", data.shape)
 
 
 
-MAX_SAMPLES = 25
+max_samples = 25
 SEED = 42
 
 balanced_data = (
     data.groupby("video_name", group_keys=False)
-      .apply(lambda x: x.sample(n=min(len(x), MAX_SAMPLES), random_state=SEED))
+      .apply(lambda x: x.sample(n=min(len(x), max_samples), random_state=SEED))
       .reset_index(drop=True)
 )
 
@@ -80,7 +82,7 @@ for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups)):
     y_train, y_test = y[train_idx], y[test_idx]
 
     model = RandomForestRegressor(
-        n_estimators=300,
+        n_estimators=estimators_number,
         random_state=42,
         n_jobs=-1
     )
