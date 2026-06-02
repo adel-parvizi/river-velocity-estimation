@@ -4,7 +4,8 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import GroupKFold
 from sklearn.metrics import mean_absolute_error, mean_squared_error
 import yaml
-
+import joblib
+import time
 
 def main():
 
@@ -70,6 +71,7 @@ def main():
     maes = []
     rmses = []
 
+    start_time = time.time()
     for fold, (train_idx, test_idx) in enumerate(gkf.split(X, y, groups)):
 
         X_train, X_test = X[train_idx], X[test_idx]
@@ -91,6 +93,35 @@ def main():
         rmses.append(rmse)
 
         print(f"Fold {fold+1}: MAE={mae:.4f}, RMSE={rmse:.4f}")
+    
+    # -------------------------
+    # Final report
+    # -------------------------
+    print("\n===================================")
+    print("CROSS VALIDATION RESULT")
+    print("===================================")
+    print(f"MAE  : {np.mean(maes):.4f} ± {np.std(maes):.4f}")
+    print(f"RMSE : {np.mean(rmses):.4f} ± {np.std(rmses):.4f}")
+
+    # -------------------------
+    # Train final model
+    # -------------------------
+    final_model = RandomForestRegressor(
+        n_estimators=estimators_number,
+        random_state=42,
+        n_jobs=-1
+    )
+
+    final_model.fit(X, y)
+
+    # -------------------------
+    # Save model
+    # -------------------------
+    model_path = config["paths"]["model_dir"]
+    joblib.dump(final_model, model_path)
+
+    print(f"\nModel saved to: {model_path}")
+    print(f"Total runtime: {time.time() - start_time:.2f} seconds")
 
 if __name__ == "__main__":
     main()
