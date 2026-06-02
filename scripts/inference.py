@@ -11,10 +11,7 @@ import yaml
 from scripts.features import extract_sample_features
 import argparse
 
-parser = argparse.ArgumentParser()
-parser.add_argument("video_path", type=str,help="Path to the input video")
-args = parser.parse_args()
-video_path = args.video_path
+
 
 
 with open("./data/config.yaml", "r") as f:
@@ -117,8 +114,17 @@ def estimate_video_velocity(video_path):
 # =====================================================
 # RUN
 # =====================================================
+def main():
 
-it = time.time()
-estimate_video_velocity(video_path)
-et = time.time()
-print(et-it)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("video_path", type=str, help="Path to the input video")
+    args = parser.parse_args()
+    video_path = args.video_path
+    
+    it = time.time()
+    estimate_video_velocity(video_path)
+    et = time.time()
+    print(et-it)
+
+if __name__ == "__main__":
+    main()
