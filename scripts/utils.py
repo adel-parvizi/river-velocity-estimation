@@ -64,3 +64,30 @@ def sample_step_from_fps(fps):
 
 def get_time_scale_factor(fps):
     return sample_step_from_fps(fps)
+
+
+
+def frame_pair_generator(cap, frame_count, step):
+
+    frame_ids = set()
+
+    for i in range(0, frame_count - step, step + 1):
+        frame_ids.update([i, i + step])
+
+    frames = []
+    frame_idx = 0
+
+    while True:
+
+        ret, frame = cap.read()
+
+        if not ret:break
+
+        if frame_idx in frame_ids:
+            frames.append(frame)
+
+        if len(frames) == 2:
+            yield frame_idx, frames[0], frames[1]
+            frames = []
+
+        frame_idx += 1
