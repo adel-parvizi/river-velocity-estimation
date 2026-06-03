@@ -1,6 +1,6 @@
 import cv2
 from pathlib import Path
-from scripts.utils import sample_step_from_fps
+from scripts.utils import sample_step_from_fps, frame_pair_generator
 
 def extract_frame_pairs(video_path: Path, output_path: Path):
 
@@ -11,29 +11,15 @@ def extract_frame_pairs(video_path: Path, output_path: Path):
     cap = cv2.VideoCapture(str(video_path))
 
     fps = cap.get(cv2.CAP_PROP_FPS)
-
+    frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     step = sample_step_from_fps(fps)
 
-    frames = []
-    idx = 0
-
-    # Read all frames
-    while True:
-        ret, frame = cap.read()
-        if not ret:
-            break
-        frames.append(frame)
-        idx += 1
-        print(len(frames))
-
-    cap.release()
-
-    print(f"{video_name}: extracted {len(frames)} frames")
 
     # Save consecutive pairs
     sample_id = 0
 
-    for i in range(0, len(frames) - step, step):
+    for _, frame1, frame2 in frame_pair_generator(cap, frame_count, step):
+    
         sample_dir = video_out / f"sample_{sample_id:04d}"
         print(sample_dir)
         sample_dir.mkdir(parents=True, exist_ok=True)
@@ -41,8 +27,8 @@ def extract_frame_pairs(video_path: Path, output_path: Path):
         frame1_path = sample_dir / "frame_1.jpg"
         frame2_path = sample_dir / "frame_2.jpg"
 
-        cv2.imwrite(str(frame1_path), frames[i])
-        cv2.imwrite(str(frame2_path), frames[i + step])
+        cv2.imwrite(str(frame1_path), frame1)
+        cv2.imwrite(str(frame2_path), frame2)
 
         sample_id += 1
 
