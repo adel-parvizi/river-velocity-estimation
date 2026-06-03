@@ -1,6 +1,6 @@
 import cv2
 from pathlib import Path
-
+from scripts.utils import sample_step_from_fps
 
 def extract_frame_pairs(video_path: Path, output_path: Path):
 
@@ -11,13 +11,9 @@ def extract_frame_pairs(video_path: Path, output_path: Path):
     cap = cv2.VideoCapture(str(video_path))
 
     fps = cap.get(cv2.CAP_PROP_FPS)
-    # YOUR
-    if fps >= 60:
-        step = 4
-    elif fps >= 20:
-        step = 2
-    else:
-        step = 1
+
+    step = sample_step_from_fps(fps)
+
     frames = []
     idx = 0
 
