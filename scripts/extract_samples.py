@@ -32,6 +32,7 @@ def extract_frame_pairs(video_path: Path, output_path: Path):
 
         sample_id += 1
 
+    cap.release()
 
 def process_all_videos(input_root: str, output_root: str):
     input_folder = Path(input_root)
