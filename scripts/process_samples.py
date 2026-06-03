@@ -1,6 +1,7 @@
 from pathlib import Path
 import json
 from river.core.piv_pipeline import run_analyze_all
+import argparse
 
 
 def process_all_samples(video_folder: Path, output_file: Path):
@@ -35,3 +36,18 @@ def process_all_samples(video_folder: Path, output_file: Path):
         json.dump(all_results, f)
 
     print(f"Saved results to {output_file}")
+
+
+def main():
+
+    parser = argparse.ArgumentParser(description="Run PIV analysis on extracted samples")
+    parser.add_argument("--input_dir", type=str, required=True, help="Path to folder containing sample_* directories")
+    parser.add_argument("--output_file", type=str, required=True, help="Path to save JSON results")
+
+    args = parser.parse_args()
+
+    process_all_samples(Path(args.input_dir), Path(args.output_file))
+
+
+if __name__ == "__main__":
+    main()
