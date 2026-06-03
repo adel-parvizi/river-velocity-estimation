@@ -1,107 +1,153 @@
-# Water Surface Velocity Estimation
+# Water Velocity Estimation Pipeline
 
-This project estimates water surface velocity from videos using Particle Image Velocimetry (PIV) features extracted with the RIVeR framework and a machine learning regression model.
+This repository provides a complete pipeline for estimating water velocity from videos using **PIV (Particle Image Velocimetry)** and a **Random Forest model**. The pipeline includes frame extraction, sample processing, feature extraction, model training, and velocity inference.
 
-## Overview
+---
 
-The pipeline consists of three main stages:
+## Table of Contents
 
-1. Extract motion information from water videos using PIV.
-2. Generate statistical motion features from the estimated displacement fields.
-3. Train a regression model to predict water velocity (m/s).
+1. [Project Structure](#project-structure)
+2. [Requirements](#requirements)
+3. [Usage](#usage)
+    - [1. Extract Frame Pairs](#1-extract-frame-pairs)
+    - [2. Process Samples (Run PIV)](#2-process-samples-run-piv)
+    - [3. Extract Features](#3-extract-features)
+    - [4. Train Random Forest Model](#4-train-random-forest-model)
+    - [5. Predict Velocity for a Video](#5-predict-velocity-for-a-video)
+4. [Configuration](#configuration)
+5. [Data Flow Overview](#data-flow-overview)
+
+---
+
+## Project Structure
+
+```text
+RIVeR/
+├─ data/
+│  ├─ config.yaml
+│  ├─ design_matrix.csv
+│  └─ random_forest_velocity.pkl
+├─ scripts/
+│  ├─ extract_samples.py       # Extract frame pairs from videos
+│  ├─ process_samples.py       # Run PIV on all samples
+│  ├─ extract_features.py      # Build design matrix
+│  ├─ train.py                 # Train Random Forest model
+│  └─ inference.py             # Predict velocity for a video
+├─ README.md
+└─ ...
+```
+
+---
 
 ## Requirements
 
-Install the required dependencies:
+- Python 3.9+
+- `numpy`, `pandas`, `scikit-learn`, `opencv-python`, `pyyaml`, `joblib`
+- RIVeR dependencies for PIV (`river.core.piv_pipeline`)
+
+Install dependencies with:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-The project also depends on the RIVeR repository for PIV computation.
+---
 
-## Configuration
+## Usage
 
-Project paths and parameters are defined in:
+### 1. Extract Frame Pairs
 
-```text
-data/config.yaml
-```
-
-Examples include:
-
-* Design matrix location
-* Feature directory
-* Trained model location
-* Random Forest parameters
-
-## Training
-
-To train the velocity estimation model:
+Extract frames from videos for processing:
 
 ```bash
-python scripts/train.py
+python -m scripts.extract_samples \
+    --input "D:\water_velocity_data\Dataset\Input" \
+    --output "D:\water_velocity_data\Dataset\Samples"
 ```
 
-The training pipeline:
+- **Input:** Folder containing videos
+- **Output:** Folder where extracted frame pairs will be saved (`Samples/.../sample_XXXX`)
 
-1. Loads extracted features.
-2. Loads ground-truth velocity labels.
-3. Builds the design matrix.
-4. Performs GroupKFold cross-validation.
-5. Reports MAE and RMSE metrics.
-6. Trains a final model on the full dataset.
-7. Saves the trained model to the configured model directory.
+### 2. Process Samples (Run PIV)
 
-## Inference
+Run PIV analysis on extracted samples:
 
-To estimate water velocity from a video:
+```bash
+python -m scripts.process_samples \
+    --input_dir "D:\water_velocity_data\Dataset\Samples" \
+    --output_file "D:\water_velocity_data\Dataset"
+```
+
+- **Input:** Folder containing sample subfolders
+- **Output:** `result_*.json` files containing PIV results for each video
+
+### 3. Extract Features
+
+Build the design matrix from PIV results:
+
+```bash
+python -m scripts.extract_features \
+    --input_dir "D:\water_velocity_data\Dataset" \
+    --output_dir "D:\water_velocity_data\Dataset"
+```
+
+- **Input:** Folder containing `result_*.json` PIV files
+- **Output:** `design_matrix.csv` ready for model training
+
+### 4. Train Random Forest Model
+
+Train the Random Forest model using the design matrix:
+
+```bash
+python -m scripts.train \
+    --design_matrix "F:\Projects\Water Velocity Estimation\RIVeR\data\design_matrix.csv" \
+    --model_output "F:\Projects\Water Velocity Estimation\RIVeR\data\random_forest_velocity.pkl"
+```
+
+- **Input:** Design matrix CSV
+- **Output:** Pickled Random Forest model
+
+### 5. Predict Velocity for a Video
+
+Run inference on a new video:
 
 ```bash
 python -m scripts.inference "D:\water_velocity_data\Dataset\LaVence.avi"
 ```
 
-The inference pipeline:
+- **Output:** Prints mean, median, and standard deviation of velocity
 
-1. Loads the trained model.
-2. Reads the input video.
-3. Samples frame pairs according to video FPS.
-4. Computes PIV displacement fields using RIVeR.
-5. Extracts statistical motion features.
-6. Predicts water velocity (m/s) for each sample.
-7. Reports sample-level and video-level velocity estimates.
+---
 
-## Project Structure
+## Configuration
 
-```text
-project/
-│
-├── data/
-│   └── config.yaml
-│
-├── scripts/
-│   ├── train.py
-│   ├── inference.py
-│   ├── features.py
-│   └── utils.py
-│
-├── models/
-│
-├── results/
-│
-└── README.md
+All paths and constants can be set in `data/config.yaml`.
+
+Example:
+
+```yaml
+paths:
+  design_matrix_dir: "./data/design_matrix.csv"
+  model_dir: "./data/random_forest_velocity.pkl"
+  features_dir: "./data/features"
+constants:
+  estimators_number: 100
+  max_samples: 500
 ```
 
-## Notes
+Override config values using command-line arguments for `train.py` and other scripts.
 
-### PIV Outputs
+---
 
-The RIVeR framework produces displacement vectors in image coordinates. These values are initially expressed in pixels per frame.
+## Data Flow Overview
 
-Using the frame sampling interval and video frame rate, the displacement can be converted to pixels per second.
+```
+Videos → Extracted Frames (Samples) → PIV Analysis → Features (Design Matrix)
+       → Random Forest Training → Trained Model → Inference on New Video
+```
 
-Conversion to physical velocity units (m/s) requires calibration information relating image pixels to real-world distances. Since calibration information is not available for many datasets, the machine learning model is trained to learn the relationship between motion features and ground-truth water velocity measurements.
-
-## License
-
-This project is intended for research and educational purposes.
+- **Step 1:** Videos are split into frame pairs using `extract_samples.py`
+- **Step 2:** PIV analysis is run on each frame pair with `process_samples.py`
+- **Step 3:** Features are extracted from PIV results using `extract_features.py`
+- **Step 4:** Random Forest model is trained on the design matrix with `train.py`
+- **Step 5:** Velocity is predicted for new videos using `inference.py`
