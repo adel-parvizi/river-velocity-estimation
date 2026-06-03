@@ -1,6 +1,8 @@
 import cv2
 from pathlib import Path
 from scripts.utils import sample_step_from_fps, frame_pair_generator
+import argparse
+
 
 def extract_frame_pairs(video_path: Path, output_path: Path):
 
@@ -46,3 +48,16 @@ def process_all_videos(input_root: str, output_root: str):
     for video in videos:
         print(f"Processing {video.name} ...")
         extract_frame_pairs(video, output_folder)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--input", required=True, help="Path to input video folder")
+    parser.add_argument("--output", default=r"D:\water_velocity_data\Dataset\Samples",
+                        help="Path to output folder (default: D:\\water_velocity_data\\Dataset\\Samples)")
+    args = parser.parse_args()
+
+    input_root = args.input
+    output_root = args.output
+
+    process_all_videos(input_root, output_root)
