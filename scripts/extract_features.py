@@ -5,6 +5,8 @@ import pandas as pd
 from scripts.utils import fps_map, moving_camera_videos
 from scripts.features import extract_sample_features
 import yaml
+import argparse
+
 
 
 with open("./data/config.yaml", "r") as f:
@@ -53,20 +55,25 @@ def build_design_matrix(results_dir):
     df = df[cols]
     return df
 
+def main():
+    parser = argparse.ArgumentParser(description="Build a design matrix from extracted video features")
+    parser.add_argument("--input_dir", type=str, required=True, help="Path to the folder containing JSON feature files")
+    parser.add_argument("--output_csv", type=str, required=True, help="Path to save the resulting design_matrix CSV")
+    args = parser.parse_args()
+
+    input_dir = Path(args.input_dir)
+    output_csv = Path(args.output_csv)
+
+    df = build_design_matrix(input_dir, fps_map, moving_camera_videos)
+
+    print("\nDataset shape:", df.shape)
+    print("\nColumns:", list(df.columns))
+    print("\nHead:")
+    print(df.head())
+
+    df.to_csv(output_csv, index=False)
+    print(f"\nSaved design matrix to {output_csv}")
+
 
 if __name__ == "__main__":
-
-    RESULTS_DIR = Path(features_dir)
-    X = build_design_matrix(RESULTS_DIR)
-
-    print("\nDataset shape:")
-    print(X.shape)
-
-    print("\nColumns:")
-    print(list(X.columns))
-
-    print("\nHead:")
-    print(X.head())
-
-    X.to_csv(design_matrix_dir, index=False)
-    print("\nSaved design_matrix.csv")
+    main()
