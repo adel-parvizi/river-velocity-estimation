@@ -28,65 +28,61 @@ def estimate_video_velocity(video_path, model, config):
     cap = cv2.VideoCapture(str(video_path))
 
     fps = cap.get(cv2.CAP_PROP_FPS)
-
+    frame_count = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
     step = sample_step_from_fps(fps)
 
     print(f"\nVideo: {video_path.name}")
     print(f"FPS : {fps:.2f}")
+    print(f"FRAME COUNT: ", frame_count)
+    print(f"EFECTIVE FRAME COUNT: ", frame_count//step)
     print(f"Step: {step}")
 
-    frames = []
 
+
+    frame_ids = []
+
+    for i in range(0, frame_count - step, step + 1):
+        frame_ids.extend([i, i + step])
+
+    frames = []
+    predictions = []
+    frame_idx = 0    
     while True:
 
         ret, frame = cap.read()
-        if not ret:break
-        frames.append(frame)
+        if not ret: break
+
+        if frame_idx in frame_ids: frames.append(frame)
+        if len(frames)==2:
+
+            frame1 = frames[0]
+            frame2 = frames[1]
+            temp_dir = Path(tempfile.mkdtemp())
+
+            try:
+                cv2.imwrite(str(temp_dir / "frame_1.jpg"), frame1)
+                cv2.imwrite(str(temp_dir / "frame_2.jpg"), frame2)
+                result = run_analyze_all(images_location=temp_dir)
+                sample_data = {"shape": result["shape"], "u_median": result["u_median"], "v_median": result["v_median"]}
+                features = extract_sample_features(sample_data, fps)
+                X = np.array([[features[c] for c in feature_cols]])
+                pred = model.predict(X)[0]
+                predictions.append(pred)
+                print(f"Sample {frame_idx:04d} : "f"{pred:.3f} m/s")
+
+            except Exception as e:
+                print(f"Failed sample {frame_idx}: {e}")
+            finally:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+
+
+            frames = []
+        frame_idx += 1
 
     cap.release()
     print(f"Frames loaded: {len(frames)}")
-    predictions = []
-    sample_id = 0
-
-    for i in range(0, len(frames) - step, step + 1):
-
-        frame1 = frames[i]
-        frame2 = frames[i + step]
-
-        temp_dir = Path(tempfile.mkdtemp())
-
-        try:
-
-            cv2.imwrite(str(temp_dir / "frame_1.jpg"), frame1)
-            cv2.imwrite(str(temp_dir / "frame_2.jpg"), frame2)
-            result = run_analyze_all(images_location=temp_dir)
-
-            sample_data = {
-                "shape": result["shape"],
-                "u_median": result["u_median"],
-                "v_median": result["v_median"],
-            }
-
-            features = extract_sample_features(sample_data, fps)
-            X = np.array([[features[c] for c in feature_cols]])
-            pred = model.predict(X)[0]
-            predictions.append(pred)
-            print(f"Sample {sample_id:04d} : "f"{pred:.3f} m/s")
-            sample_id += 1
-
-        except Exception as e:
-
-            print(f"Failed sample {sample_id}: {e}")
-
-        finally:
-
-            shutil.rmtree(
-                temp_dir,
-                ignore_errors=True
-            )
 
     if len(predictions) == 0:
-
         print("No valid predictions.")
         return None
 
@@ -121,7 +117,7 @@ def main():
     it = time.time()
     estimate_video_velocity(video_path, model, config)
     et = time.time()
-    print(et-it)
+    print("Overall Wasted Time:", et-it)
 
 if __name__ == "__main__":
     main()
