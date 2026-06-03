@@ -6,6 +6,7 @@ from scripts.utils import fps_map, moving_camera_videos
 from scripts.features import extract_sample_features
 import yaml
 import argparse
+import os
 
 
 
@@ -15,9 +16,7 @@ with open("./data/config.yaml", "r") as f:
 design_matrix_dir = config["paths"]["design_matrix_dir"]
 features_dir = config["paths"]["features_dir"]
 
-
-
-def build_design_matrix(results_dir):
+def build_design_matrix(results_dir, fps_map, moving_camera_videos):
     rows = []
     json_files = sorted(Path(results_dir).glob("*.json"))
 
@@ -25,14 +24,15 @@ def build_design_matrix(results_dir):
 
         video_name = json_file.stem
         print(f"Processing {video_name}")
-        if video_name.replace("results_", "") in moving_camera_videos: continue
+        if video_name.replace("result_", "") in moving_camera_videos: continue
         with open(json_file, "r") as f:
             video_data = json.load(f)
 
         for sample_name, sample_data in video_data.items():
 
             try:
-                features = extract_sample_features(sample_data, fps_map[video_name.replace("results_", "")])
+                # print('******************',video_name)
+                features = extract_sample_features(sample_data, fps_map[video_name.replace("result_", "")])
 
                 features["video_name"] = video_name
                 features["sample_name"] = sample_name
@@ -56,13 +56,14 @@ def build_design_matrix(results_dir):
     return df
 
 def main():
+
     parser = argparse.ArgumentParser(description="Build a design matrix from extracted video features")
     parser.add_argument("--input_dir", type=str, required=True, help="Path to the folder containing JSON feature files")
-    parser.add_argument("--output_csv", type=str, required=True, help="Path to save the resulting design_matrix CSV")
+    parser.add_argument("--output_dir", type=str, required=True, help="Path to save the resulting design_matrix CSV")
     args = parser.parse_args()
 
     input_dir = Path(args.input_dir)
-    output_csv = Path(args.output_csv)
+    output_csv = Path(os.path.join(args.output_dir, "design_matrix.csv"))
 
     df = build_design_matrix(input_dir, fps_map, moving_camera_videos)
 
