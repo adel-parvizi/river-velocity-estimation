@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 from river.core.piv_pipeline import run_analyze_all
 import argparse
-
+import os
 
 def process_all_samples(video_folder: Path, output_file: Path):
     all_results = {}
@@ -45,8 +45,8 @@ def main():
     parser.add_argument("--output_file", type=str, required=True, help="Path to save JSON results")
 
     args = parser.parse_args()
-
-    process_all_samples(Path(args.input_dir), Path(args.output_file))
+    for vid in os.listdir(args.input_dir):
+        process_all_samples(Path(os.path.join(args.input_dir, vid)), Path(args.output_file))
 
 
 if __name__ == "__main__":
