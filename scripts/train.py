@@ -1,3 +1,4 @@
+import argparse
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import RandomForestRegressor
@@ -9,10 +10,35 @@ import time
 
 def main():
 
-    with open("./data/config.yaml", "r") as f:
+    parser = argparse.ArgumentParser(description="Train a RandomForest model on the water velocity dataset")
+
+    parser.add_argument(
+        "--config",
+        type=str,
+        default="./data/config.yaml",
+        help="Path to the YAML configuration file (default: ./data/config.yaml)"
+    )
+
+    parser.add_argument(
+        "--design_matrix",
+        type=str,
+        default=None,
+        help="Optional path to the design matrix CSV. If not provided, the path from the config will be used."
+    )
+
+    parser.add_argument(
+        "--model_output",
+        type=str,
+        default=None,
+        help="Optional path to save the trained model. If not provided, the path from the config will be used."
+    )
+    args = parser.parse_args()
+
+
+    with open(args.config, "r") as f:
         config = yaml.safe_load(f)
 
-    design_matrix_dir = config["paths"]["design_matrix_dir"]
+    design_matrix_dir = args.design_matrix or config["paths"]["design_matrix_dir"]
     label_dir =config["paths"]["label_dir"]
 
     estimators_number =config["constants"]["estimators_number"]
@@ -117,7 +143,7 @@ def main():
     # -------------------------
     # Save model
     # -------------------------
-    model_path = config["paths"]["model_dir"]
+    model_path = args.model_output or config["paths"]["model_dir"]
     joblib.dump(final_model, model_path)
 
     print(f"\nModel saved to: {model_path}")
