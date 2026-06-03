@@ -1,5 +1,4 @@
 fps_map = {
-    "1_Castor_Canada": 10,
     "1_Castor_Canada": 20,
     "2_Castor_Canada": 20,
     "3_Castor_Canada": 20,
@@ -36,43 +35,32 @@ moving_camera_videos = ("RiverNoce_12_fps",
                         "RiverBradano_Stabilised")
 
 
-# good videos
-# 1_Castor_Canada
-# 2_Castor_Canada
-# 3_Castor_Canada
-# 4_Castor_Canada
-# AlpineStabilised
-# Arrow_GoPro_Seeded_Stabilised
-# Arrow_GoPro_Unseeded_Stabilised
-# Arrow_UAS_Seeded_Stabilised
-# Arrow_UAS_Unseeded_Stabilised
-# LaMorge_orthorectified
-# LaVence
-# StJulien
-# Thalhofen
-# Tiber
-# BrentaFLIR
+useful_videos = ["1_Castor_Canada",
+                 "2_Castor_Canada",
+                 "3_Castor_Canada",
+                 "4_Castor_Canada",
+                 "AlpineStabilised",
+                 "Arrow_GoPro_Seeded_Stabilised",
+                 "Arrow_GoPro_Unseeded_Stabilised",
+                 "Arrow_UAS_Seeded_Stabilised",
+                 "Arrow_UAS_Unseeded_Stabilised",
+                 "LaMorge_orthorectified",
+                 "LaVence",
+                 "StJulien",
+                 "Thalhofen",
+                 "Tiber",
+                 "BrentaFLIR"]
 
-
-def get_time_scale_factor(fps):
-
-    if fps >= 60:
-        return 4
-
-    elif fps >= 20:
-        return 2
-
-    else:
-        return 1
-    
 
 def sample_step_from_fps(fps):
 
     if fps >= 60:
         return 4
-
     elif fps >= 20:
         return 2
-
     else:
         return 1
+
+
+def get_time_scale_factor(fps):
+    return sample_step_from_fps(fps)
