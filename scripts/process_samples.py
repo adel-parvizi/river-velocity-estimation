@@ -46,7 +46,7 @@ def main():
 
     args = parser.parse_args()
     for vid in os.listdir(args.input_dir):
-        process_all_samples(Path(os.path.join(args.input_dir, vid)), Path(args.output_file))
+        process_all_samples(Path(os.path.join(args.input_dir, vid)), Path(os.path.join(args.output_file, f"result_{vid}.json")))
 
 
 if __name__ == "__main__":
